@@ -6,6 +6,8 @@
 
 **English.** We settle both questions of Rivera's Puzzle 849 and classify every possible line sum. Peter Kogel supplied the maximum witness in 2016. We construct the minimum and eight intermediate witnesses, and certify impossibility for the four remaining candidate windows.
 
+折り返してつなぐ斜めの線まで同じ和にする「汎対角魔方陣」では、通常の魔方陣で成立する10候補が3候補に絞られます。うち2候補は全マスに同じ定数を加えると一致するため、存在判定が残るのは実質2例です。[証明・残った2例・検算](pandiagonal/README.md)
+
 | 数の選び方 | 9×9での最大の和 | 根拠 |
 |---|---:|---|
 | 81個を自由に選ぶ | **9,876,543,210** | 下の構成と、10桁の数の上限 |

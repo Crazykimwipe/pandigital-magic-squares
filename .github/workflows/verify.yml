@@ -9,3 +9,4 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: python3 verify.py
       - run: python3 verify_minimum.py
+      - run: python3 pandiagonal/screen.py
