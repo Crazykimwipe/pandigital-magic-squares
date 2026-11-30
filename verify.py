@@ -1,4 +1,4 @@
-"""Verify the two maxima and four exclusions for Rivera's minimum question."""
+"""Verify all attainable consecutive magic constants and the unrestricted maximum."""
 import csv
 from math import factorial
 from pathlib import Path
@@ -23,7 +23,7 @@ def verify_square(square, constant):
 
 
 def load_csv(name):
-    with Path(__file__).with_name(name).open(encoding="utf-8", newline="") as f:
+    with (Path(__file__).parent / name).open(encoding="utf-8", newline="") as f:
         return [list(map(int, row)) for row in csv.reader(f)]
 
 
@@ -66,18 +66,32 @@ def main():
     print("Distinct labeled squares in this family:", factorial(9)**2)
 
     windows = dict(candidates())
-    check(len(windows) == 14 and max(windows) == 9841537620, "candidate list")
+    check(len(windows) == 14 and min(windows) == 9345821706 and max(windows) == 9841537620,
+          "candidate list")
     largest = windows[max(windows)]
     ranks = load_csv("kogel-ranks.csv")
     check(sorted(i for row in ranks for i in row) == list(range(81)), "rank set")
     verify_square([[largest[i] for i in row] for row in ranks], max(windows))
     print("Puzzle 849 Q1: 14 candidate windows. Kogel's arrangement attains 9841537620.")
 
-    for value, split in [(9431750268,79), (9564027381,37), (9675203148,64), (9802364715,1)]:
+    excluded = {9431750268: 79, 9564027381: 37, 9675203148: 64, 9802364715: 1}
+    for value, split in excluded.items():
         options = allowed_counts(windows[value], value, split)
         check(not options or split < 9 * min(options) or split > 9 * max(options),
               "split does not exclude this candidate")
         print(f"Excluded {value}: {split} low entries, possible low counts per row {options}")
+
+    realized = {max(windows)}
+    for path in sorted(Path(__file__).with_name("consecutive").glob("*.csv")):
+        value = int(path.stem)
+        witness = load_csv(path.relative_to(Path(__file__).parent))
+        verify_square(witness, value)
+        check(tuple(sorted(cell for row in witness for cell in row)) == windows[value],
+              f"Entries are not the full consecutive window for {value}")
+        check(value not in realized, f"Duplicate witness file for {value}")
+        realized.add(value)
+    check(realized == set(windows) - set(excluded), "Incomplete classification")
+    print(f"Puzzle 849 Q2 minimum: {min(realized)}. Exactly {len(realized)} magic constants.")
 
 
 if __name__ == "__main__":

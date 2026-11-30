@@ -1,13 +1,17 @@
-# 盤の大きさと和が同時に最大のパンデジタル魔方陣
+# 連続する81個のパンデジタル数で作る9×9魔方陣
 
-0〜9をちょうど1回ずつ使った10桁の数を81個並べました。どの行・列・主対角線を足しても **9,876,543,210** になります。このルールで作れる最大サイズは **9×9**、最大の和は **9,876,543,210** です。一枚の盤で両方に到達します。[9×9の盤面を見る](square.csv)
+0〜9を一度ずつ使う10桁の数を小さい順に並べ、連続する81個を選びます。それらを9×9の盤に置き、すべての行・列・主対角線の和を等しくし、その和にも0〜9を一度ずつ使います。2016年の公開問題 Rivera Puzzle 849 は、この和の最大値と最小値を尋ねました。[出題文と Peter Kogel の盤面](https://primepuzzles.net/puzzles/puzz_849.htm)
+
+**最小は 9,345,821,706、最大は 9,841,537,620 です。条件を満たす和は全部で10種類あります。** 最小を実現する81個は 1,038,295,764 から 1,038,469,275 までです。数の並べ方は、次のリンクでそのまま読めます。[最小値の盤面](consecutive/9345821706.csv) · [全14候補の結果](#complete-classification)
+
+**English.** We settle both questions of Rivera's Puzzle 849 and classify every possible line sum. Peter Kogel supplied the maximum witness in 2016. We construct the minimum and eight intermediate witnesses, and certify impossibility for the four remaining candidate windows.
 
 | 数の選び方 | 9×9での最大の和 | 根拠 |
 |---|---:|---|
 | 81個を自由に選ぶ | **9,876,543,210** | 下の構成と、10桁の数の上限 |
 | パンデジタル数の昇順で連続する81個を使う | **9,841,537,620** | Peter Kogel の2016年の盤面と、全候補の検算 |
 
-自由に選ぶ場合、少なくとも **131,681,894,400 通り**の盤面が同時最大になります（向きは区別）。連続条件で最大となる盤面の発見者は Kogel です。今回、その最大性を確認する公開問題 Q1 の再現可能な検証器を作り、最小値を求める Q2 では14候補のうち4つを除外しました。Q2 の最小値はこの研究では未確定です。[出題文と Kogel の盤面](https://primepuzzles.net/puzzles/puzz_849.htm)
+連続条件を外すと、9×9のまま和の上限 9,876,543,210 に届きます。その場合、向きを区別すれば少なくとも **131,681,894,400 通り**の盤面が盤の大きさと和の両方で最大になります。[連続条件を外した盤面](square.csv)
 
 ## 手元で確かめる
 
@@ -20,6 +24,8 @@ python verify.py
 ```
 
 プログラムは81個の数の重複と各桁を調べ、行9本・列9本・主対角線2本をすべて足します。その後、連続条件の全候補と Kogel の数の並べ方を照合します。候補の和と両端をすべて表示するには `python windows.py`、使った数字ブロックを再探索するには `python block_search.py` を実行してください。[ブラウザで検証ログを開く](https://github.com/Crazykimwipe/pandigital-magic-squares/actions/workflows/verify.yml)
+
+最小値だけを別実装で確認するには `python verify_minimum.py` を実行してください。すべての該当数の桁和は45なので、10桁の最小のパンデジタル数 1,023,456,789 から9刻みで調べれば一つも漏れません。81個の和を9で割った値が初めてパンデジタルになるのは8,748番目の区間です。次の区間に移るたびに合計は必ず増えるため、ここに実際の盤面があれば最小性が確定します。
 
 ## なぜこれ以上大きくならないか
 
@@ -46,7 +52,28 @@ In a fixed row or column, each index visits all nine values. On the main diagona
 
 Generate permutations of the ten digits in increasing lexicographic order and omit leading zero. This gives every ten-digit pandigital number once in increasing numerical order. Slide a window of length 81 along that stream. If its numbers form a magic square with line sum $M$, their total must equal $9M$. Discard a window unless this quotient is integral and pandigital. Stop when the total exceeds $9\cdot9876543210$. Every later total is larger. The enumeration leaves exactly 14 candidates. The highest is 9,841,537,620, attained by Kogel's published example. The file below encodes his layout by ranks 0 through 80 within the winning window. [Kogel's ranks](kogel-ranks.csv) · [Source and questions Q1–Q2](https://primepuzzles.net/puzzles/puzz_849.htm)
 
-For Q2, sort a candidate window, call its first $t$ numbers low, and suppose a row contains $k$ of them. The $k$ smallest low entries plus the $9-k$ smallest remaining entries bound that row from below. The corresponding largest entries bound it from above. Apply the test for $k=0,\dots,9$.
+### Complete classification
+
+Every candidate in the following table has either a directly checkable witness or an obstruction. Each linked CSV contains all 81 entries, except the final CSV which gives Kogel's arrangement by rank within the winning window. The classification concerns attainable **line sums**; it does not count all the arrangements with a given sum.
+
+| Candidate line sum | Certificate |
+|---:|---|
+| **9,345,821,706** | [Minimum square](consecutive/9345821706.csv) |
+| 9,356,102,784 | [Square](consecutive/9356102784.csv) |
+| 9,416,502,783 | [Square](consecutive/9416502783.csv) |
+| 9,431,750,268 | Impossible, $t=79$ below |
+| 9,483,275,160 | [Square](consecutive/9483275160.csv) |
+| 9,508,174,632 | [Square](consecutive/9508174632.csv) |
+| 9,538,024,716 | [Square](consecutive/9538024716.csv) |
+| 9,564,027,381 | Impossible, $t=37$ below |
+| 9,581,074,632 | [Square](consecutive/9581074632.csv) |
+| 9,615,704,382 | [Square](consecutive/9615704382.csv) |
+| 9,675,203,148 | Impossible, $t=64$ below |
+| 9,758,460,231 | [Square](consecutive/9758460231.csv) |
+| 9,802,364,715 | Impossible, $t=1$ below |
+| **9,841,537,620** | [Kogel's maximum square, by rank](kogel-ranks.csv) |
+
+To exclude a window, call its first $t$ numbers low and suppose a row contains $k$ of them. The $k$ smallest low entries plus the $9-k$ smallest remaining entries bound that row from below. The corresponding largest entries bound it from above. Apply the test for $k=0,\dots,9$.
 
 | Candidate sum | $t$ | Values of $k$ surviving the bounds | Contradiction across nine rows |
 |---:|---:|---|---|
@@ -55,6 +82,19 @@ For Q2, sort a candidate window, call its first $t$ numbers low, and suppose a r
 | 9,675,203,148 | 64 | 6, 7 | At most 63 |
 | 9,802,364,715 | 1 | 0 | The lowest entry cannot occur |
 
+### Finding a square
+
+The construction splits the problem into three stages. First search for a partition into nine rows with the target sum. Then enumerate candidate columns by choosing one entry from each row. Group choices from the first four rows by sum, and look up the sum needed from the remaining five rows. An exact cover by nine such columns arranges all 81 cells and gives the correct row and column sums.
+
+Finally enumerate permutations $p$ for which the transversal consisting of the cells $(i,p(i))$ has the target sum. Two such permutations $p,q$ can be placed on opposite diagonals precisely when $p^{-1}q$ has one fixed point and four disjoint two-cycles. Indeed, place the fixed row in the middle, the rows of each pair in opposite positions, and order columns by the images under $p$ of the reordered rows. The main diagonal then reads $p$ and the other reads $q$. Necessity follows because opposite row positions induce precisely that reversal permutation.
+
+The checked-in C# search used seed 849. To reproduce the minimum from scratch under the Windows .NET Framework compiler, run the following from the repository root. The program prints the square as CSV and writes its trial number separately to standard error. Other windows can be searched by substituting their first number from `python windows.py`. The independent Python checks use the published witnesses directly. [Search source](search/FindSquare.cs)
+
+```powershell
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /optimize+ /out:FindSquare.exe .\search\FindSquare.cs
+.\FindSquare.exe 1038295764 849
+```
+
 ## Prior work
 
-Rodolfo Kurchan posed questions on the largest possible pandigital line sum and on orders of at least five. Claudio Meller exhibited the maximum sum at order four in 2015. Peter Kogel exhibited order nine with consecutive entries in 2016, identified the largest candidate and mentioned thirteen smaller candidate windows. Our unrestricted construction attains both upper bounds simultaneously at order nine. Our consecutive-window computation independently confirms Kogel's reported maximum and rules out four smaller windows. A search in English and Spanish did not establish historical priority for the unrestricted joint construction. Project initiated by Crazykimwipe, construction and verifiers by OpenAI Codex. [Kurchan, “Magic, Antimagic, and Talisman Squares,” in *A Lifetime of Puzzles*](https://www.routledge.com/A-Lifetime-of-Puzzles/Demaine-Demaine-Rodgers/p/book/9780429107955) · [Meller, entry 1421](https://simplementenumeros.blogspot.com/2015/11/?m=0) · [Kogel's 2016 example](https://primepuzzles.net/puzzles/puzz_849.htm)
+Rodolfo Kurchan posed questions on the largest possible pandigital line sum and on orders of at least five. Claudio Meller exhibited the maximum sum at order four in 2015. Peter Kogel exhibited order nine with consecutive entries in 2016, identified the largest candidate and mentioned thirteen smaller candidate windows. Our unrestricted construction attains both upper bounds simultaneously at order nine. Our consecutive-window computation provides witnesses for nine of Kogel's thirteen smaller candidates and exclusions for the other four. Searches by puzzle number, exact minimum and window endpoints through November 30, 2026 located no previous minimum square or complete classification. Historical priority remains subject to further evidence. Project initiated by Crazykimwipe, construction and verifiers by OpenAI Codex. [Kurchan, “Magic, Antimagic, and Talisman Squares,” in *A Lifetime of Puzzles*](https://www.routledge.com/A-Lifetime-of-Puzzles/Demaine-Demaine-Rodgers/p/book/9780429107955) · [Meller, entry 1421](https://simplementenumeros.blogspot.com/2015/11/?m=0) · [Kogel's 2016 example](https://primepuzzles.net/puzzles/puzz_849.htm)
