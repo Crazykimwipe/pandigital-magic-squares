@@ -1,0 +1,13 @@
+{
+  "title": "Consecutive pandigital magic squares of order nine: complete magic sums and pandiagonal obstructions",
+  "description": "A full classification of attainable line sums for consecutive pandigital magic squares of order nine, with witnesses and necessary conditions for the stronger pandiagonal question.",
+  "creators": [
+    {
+      "name": "Crazykimwipe"
+    }
+  ],
+  "version": "2.1.1",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "other-closed"
+}
